@@ -1,0 +1,39 @@
+{
+  "name": "las-mainframe-client",
+  "version": "2.3.0",
+  "description": "Cliente simple para interactuar con mainframes z/OS usando curl",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node examples/example.js",
+    "test": "node tests/unit-tests.js",
+    "test:find": "node tests/find-datasets.js",
+    "test:basic": "node examples/test-connection.js",
+    "example:dataset-management": "node examples/dataset-management.js",
+    "example:job-monitoring": "node examples/job-monitoring.js",
+    "example:api-integration": "node examples/api-integration.js"
+  },
+  "keywords": [
+    "mainframe",
+    "z/os",
+    "jcl",
+    "dataset",
+    "curl",
+    "ftp",
+    "ibm"
+  ],
+  "author": "LAS Project",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "files": [
+    "src/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ]
+}

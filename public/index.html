@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mainframe Client - LAS System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <h1><i class="fas fa-server"></i> LAS Mainframe Client</h1>
+                <span class="version">v2.3.0</span>
+            </div>
+            <div class="status-section">
+                <div class="connection-status">
+                    <i class="fas fa-circle status-indicator" id="statusIndicator"></i>
+                    <span id="statusText">Desconectado</span>
+                </div>
+                <button id="testConnectionBtn" class="btn btn-primary">
+                    <i class="fas fa-plug"></i> Conectar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Operation Tabs -->
+        <div class="operation-tabs">
+            <button class="operation-tab-btn active" data-operation="read">
+                <i class="fas fa-eye"></i> Leer Dataset
+            </button>
+            <button class="operation-tab-btn" data-operation="download">
+                <i class="fas fa-download"></i> Descargar Dataset
+            </button>
+            <button class="operation-tab-btn" data-operation="execute">
+                <i class="fas fa-play"></i> Ejecutar JCL
+            </button>
+            <button class="operation-tab-btn" data-operation="custom">
+                <i class="fas fa-code"></i> JCL Personalizado
+            </button>
+            <button class="operation-tab-btn" data-operation="logs">
+                <i class="fas fa-terminal"></i> Logs
+            </button>
+        </div>
+
+        <!-- Operation Content -->
+        <div class="operation-content">
+            <!-- Read Dataset Tab -->
+            <div id="read-operation" class="operation-panel active">
+                <div class="operation-form">
+                    <h2><i class="fas fa-eye"></i> Leer Dataset</h2>
+                    <div class="input-group">
+                        <label>Nombre del Dataset:</label>
+                        <input type="text" id="readDatasetName" placeholder="Ej: X13924.AFIJAS(CREARFIL)" value="X13924.AFIJAS(CREARFIL)">
+                        <button id="readDatasetBtn" class="btn btn-accent">
+                            <i class="fas fa-search"></i> Leer Dataset
+                        </button>
+                    </div>
+                </div>
+                <div class="operation-result">
+                    <div class="result-header">
+                        <h3>Contenido del Dataset</h3>
+                        <button id="copyDatasetBtn" class="btn btn-ghost" style="display: none;">
+                            <i class="fas fa-copy"></i> Copiar
+                        </button>
+                    </div>
+                    <div id="readDatasetResult" class="result-area"></div>
+                </div>
+            </div>
+
+            <!-- Download Dataset Tab -->
+            <div id="download-operation" class="operation-panel">
+                <div class="operation-form">
+                    <h2><i class="fas fa-download"></i> Descargar Dataset</h2>
+                    <div class="input-group">
+                        <label>Nombre del Dataset:</label>
+                        <input type="text" id="downloadDatasetName" placeholder="Ej: X13924.AFIJAS(CREARFIL)" value="X13924.AFIJAS(CREARFIL)">
+                        <button id="downloadDatasetBtn" class="btn btn-accent">
+                            <i class="fas fa-download"></i> Descargar Dataset
+                        </button>
+                    </div>
+                </div>
+                <div class="operation-result">
+                    <div class="result-header">
+                        <h3>Resultado de Descarga</h3>
+                    </div>
+                    <div id="downloadDatasetResult" class="result-area"></div>
+                </div>
+            </div>
+
+            <!-- Execute Dataset Tab -->
+            <div id="execute-operation" class="operation-panel">
+                <div class="operation-form">
+                    <h2><i class="fas fa-play"></i> Ejecutar JCL</h2>
+                    <div class="input-group">
+                        <label>Nombre del Dataset:</label>
+                        <input type="text" id="executeDatasetName" placeholder="Ej: X13924.AFIJAS(CREARFIL)" value="X13924.AFIJAS(CREARFIL)">
+                        <label>Job Name (opcional):</label>
+                        <input type="text" id="executeJobName" placeholder="Job Name">
+                        <button id="executeDatasetBtn" class="btn btn-success">
+                            <i class="fas fa-rocket"></i> Ejecutar JCL
+                        </button>
+                    </div>
+                </div>
+                <div class="operation-result">
+                    <div class="result-header">
+                        <h3>Resultado de Ejecución</h3>
+                        <div class="job-info" id="executeJobInfo" style="display: none;">
+                            <span class="job-label">Job ID:</span>
+                            <span id="executeJobId" class="job-number"></span>
+                            <button id="copyExecuteJobBtn" class="btn btn-ghost btn-sm">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="executeDatasetResult" class="result-area"></div>
+                </div>
+            </div>
+
+            <!-- Custom JCL Tab -->
+            <div id="custom-operation" class="operation-panel">
+                <div class="operation-form">
+                    <h2><i class="fas fa-code"></i> JCL Personalizado</h2>
+                    <div class="input-group">
+                        <label>Job Name (opcional):</label>
+                        <input type="text" id="customJobName" placeholder="Job Name">
+                        <label>Código JCL:</label>
+                        <textarea id="customJcl" placeholder="//JOBNAME JOB ,,CLASS=A,REGION=1M&#10;//STEP1   EXEC PGM=IEFBR14&#10;//" rows="6"></textarea>
+                        <button id="submitJclBtn" class="btn btn-warning">
+                            <i class="fas fa-paper-plane"></i> Enviar JCL
+                        </button>
+                    </div>
+                </div>
+                <div class="operation-result">
+                    <div class="result-header">
+                        <h3>Resultado de Envío</h3>
+                        <div class="job-info" id="customJobInfo" style="display: none;">
+                            <span class="job-label">Job ID:</span>
+                            <span id="customJobId" class="job-number"></span>
+                            <button id="copyCustomJobBtn" class="btn btn-ghost btn-sm">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="submitJclResult" class="result-area"></div>
+                </div>
+            </div>
+
+            <!-- Logs Tab -->
+            <div id="logs-operation" class="operation-panel">
+                <div class="operation-form">
+                    <div class="logs-header">
+                        <h2><i class="fas fa-terminal"></i> Log de Actividades</h2>
+                        <button id="clearLogBtn" class="btn btn-ghost">
+                            <i class="fas fa-trash"></i> Limpiar Log
+                        </button>
+                    </div>
+                </div>
+                <div class="operation-result">
+                    <div id="logArea" class="log-container">
+                        <div class="log-entry info">
+                            <span class="timestamp">[Inicio]</span>
+                            <span class="message">Sistema iniciado - Listo para operaciones</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Procesando...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

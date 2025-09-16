@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mainframe Web Client - LAS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-server"></i> Mainframe Web Client</h1>
+                <div class="connection-status" id="connectionStatus">
+                    <span id="statusText">Desconectado</span>
+                    <button id="testConnectionBtn" class="btn btn-primary">
+                        <i class="fas fa-plug"></i> Probar Conexión
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Casos de Uso -->
+            <div class="use-cases">
+                <h2><i class="fas fa-tasks"></i> Casos de Uso Disponibles</h2>
+                
+                <!-- 1. Leer Dataset -->
+                <div class="use-case-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-file-alt"></i> 1. Leer Contenido de Dataset</h3>
+                        <p>Lee y muestra el contenido de un dataset del mainframe</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="readDatasetName">Nombre del Dataset:</label>
+                            <input type="text" id="readDatasetName" placeholder="Ej: E.LIB.PROC(CDCP075)" value="E.LIB.PROC(CDCP075)">
+                            <button id="readDatasetBtn" class="btn btn-secondary">
+                                <i class="fas fa-eye"></i> Leer Dataset
+                            </button>
+                        </div>
+                        <div id="readDatasetResult" class="result-area"></div>
+                    </div>
+                </div>
+
+                <!-- 2. Descargar Dataset -->
+                <div class="use-case-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-download"></i> 2. Descargar Dataset</h3>
+                        <p>Descarga un dataset del mainframe al servidor local</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="downloadDatasetName">Nombre del Dataset:</label>
+                            <input type="text" id="downloadDatasetName" placeholder="Ej: X13924.AFIJAS(CREARFIL)" value="X13924.AFIJAS(CREARFIL)">
+                            <button id="downloadDatasetBtn" class="btn btn-success">
+                                <i class="fas fa-download"></i> Descargar Dataset
+                            </button>
+                        </div>
+                        <div id="downloadDatasetResult" class="result-area"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Ejecutar Dataset como JCL -->
+                <div class="use-case-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-play"></i> 3. Ejecutar Dataset como JCL</h3>
+                        <p>Ejecuta un dataset existente como un job JCL en el mainframe</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="executeDatasetName">Nombre del Dataset:</label>
+                            <input type="text" id="executeDatasetName" placeholder="Ej: X13924.AFIJAS(CREARFIL)" value="X13924.AFIJAS(CREARFIL)">
+                            <label for="executeJobName">Nombre del Job (opcional):</label>
+                            <input type="text" id="executeJobName" placeholder="Ej: MYJOB01">
+                            <button id="executeDatasetBtn" class="btn btn-warning">
+                                <i class="fas fa-play"></i> Ejecutar JCL
+                            </button>
+                        </div>
+                        <div id="executeDatasetResult" class="result-area"></div>
+                    </div>
+                </div>
+
+                <!-- 4. Enviar JCL Personalizado -->
+                <div class="use-case-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-code"></i> 4. Enviar JCL Personalizado</h3>
+                        <p>Envía código JCL personalizado directamente al mainframe</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="customJcl">Código JCL:</label>
+                            <textarea id="customJcl" rows="8" placeholder="//MYJOB JOB&#10;//STEP1 EXEC PGM=IEFBR14&#10;//DD1 DD DSN=MY.DATASET,DISP=SHR"></textarea>
+                            <label for="customJobName">Nombre del Job:</label>
+                            <input type="text" id="customJobName" placeholder="Ej: CUSTOMJOB" value="WEBJOB">
+                            <button id="submitJclBtn" class="btn btn-danger">
+                                <i class="fas fa-paper-plane"></i> Enviar JCL
+                            </button>
+                        </div>
+                        <div id="submitJclResult" class="result-area"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log Area -->
+            <div class="log-section">
+                <h3><i class="fas fa-list"></i> Log de Actividades</h3>
+                <div id="logArea" class="log-area">
+                    <div class="log-entry info">
+                        <span class="timestamp">[${new Date().toLocaleTimeString()}]</span>
+                        <span class="message">Sistema iniciado. Listo para usar.</span>
+                    </div>
+                </div>
+                <button id="clearLogBtn" class="btn btn-sm">
+                    <i class="fas fa-trash"></i> Limpiar Log
+                </button>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 LAS Mainframe Web Client - Powered by las-mainframe-client</p>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Procesando...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
