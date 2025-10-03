@@ -12,6 +12,7 @@ const elements = {
     readDatasetName: document.getElementById('readDatasetName'),
     readDatasetBtn: document.getElementById('readDatasetBtn'),
     readDatasetResult: document.getElementById('readDatasetResult'),
+    downloadReadBtn: document.getElementById('downloadReadBtn'),
     copyDatasetBtn: document.getElementById('copyDatasetBtn'),
     
     // Descargar Dataset
@@ -21,7 +22,6 @@ const elements = {
     
     // Ejecutar Dataset
     executeDatasetName: document.getElementById('executeDatasetName'),
-    executeJobName: document.getElementById('executeJobName'),
     executeDatasetBtn: document.getElementById('executeDatasetBtn'),
     executeDatasetResult: document.getElementById('executeDatasetResult'),
     executeJobInfo: document.getElementById('executeJobInfo'),
@@ -30,7 +30,6 @@ const elements = {
     
     // JCL Personalizado
     customJcl: document.getElementById('customJcl'),
-    customJobName: document.getElementById('customJobName'),
     submitJclBtn: document.getElementById('submitJclBtn'),
     submitJclResult: document.getElementById('submitJclResult'),
     customJobInfo: document.getElementById('customJobInfo'),
@@ -82,14 +81,61 @@ function logMessage(message, type = 'info') {
     `;
     elements.logArea.appendChild(logEntry);
     elements.logArea.scrollTop = elements.logArea.scrollHeight;
+    // Show toast for non-info messages
+    if (type === 'error' || type === 'success') {
+        showToast(message, type);
+    }
+}
+
+// Toast notifications
+function showToast(message, type = 'info', timeout = 3500) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(6px)'; }, timeout - 400);
+    setTimeout(() => container.removeChild(toast), timeout);
+}
+
+// Simple confirm modal helper
+function confirmAction(message) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById('confirmModal');
+        const msg = document.getElementById('confirmMessage');
+        const ok = document.getElementById('confirmOk');
+        const cancel = document.getElementById('confirmCancel');
+        msg.textContent = message || '¿Estás seguro?';
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+            modal.classList.add('hidden');
+            ok.removeEventListener('click', onOk);
+            cancel.removeEventListener('click', onCancel);
+            resolve(result);
+        };
+
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+        ok.addEventListener('click', onOk);
+        cancel.addEventListener('click', onCancel);
+    });
 }
 
 function displayResult(elementId, content, type = 'info') {
     const element = document.getElementById(elementId);
-    if (element) {
+    if (!element) return;
+
+    // If there is an inner container for content, update it instead of replacing the whole area
+    const inner = element.querySelector('.result-content');
+    if (inner) {
+        inner.textContent = content;
+    } else {
         element.textContent = content;
-        element.className = `result-area ${type}`;
     }
+    // apply type class to the area
+    element.className = `result-area ${type}`;
 }
 
 function displayError(elementId, error) {
@@ -101,8 +147,8 @@ function displaySuccess(elementId, message, jobId = null) {
     displayResult(elementId, message, 'success');
     
     if (jobId) {
-        // Extraer solo el número del Job ID
-        const jobNumber = jobId.replace(/^JOB/, '');
+        // Extraer solo los dígitos del Job ID (ej. JOB45508 -> 45508)
+        const jobNumber = String(jobId).replace(/\D/g, '');
         
         // Mostrar Job ID según el tipo de operación
         if (elementId === 'executeDatasetResult') {
@@ -113,7 +159,7 @@ function displaySuccess(elementId, message, jobId = null) {
             elements.customJobInfo.style.display = 'flex';
         }
         
-        logMessage(`Operación completada - Job ID: ${jobId}`, 'success');
+        logMessage(`Operación completada - Job ID: ${jobNumber}`, 'success');
     } else {
         logMessage('Operación completada exitosamente', 'success');
     }
@@ -192,13 +238,16 @@ async function readDataset() {
             method: 'POST',
             body: JSON.stringify({ datasetName })
         });
-        
+
         displaySuccess('readDatasetResult', result.content);
-        elements.copyDatasetBtn.style.display = 'block';
+    // Mostrar botones de copiar y descargar en la UI (alineados en header)
+    elements.copyDatasetBtn.style.display = 'inline-flex';
+    elements.downloadReadBtn.style.display = 'inline-flex';
         logMessage(`Dataset leído exitosamente: ${datasetName}`, 'success');
     } catch (error) {
         displayError('readDatasetResult', error.message);
-        elements.copyDatasetBtn.style.display = 'none';
+    elements.copyDatasetBtn.style.display = 'none';
+    elements.downloadReadBtn.style.display = 'none';
     }
 }
 
@@ -210,14 +259,17 @@ async function downloadDataset() {
     }
 
     try {
-        logMessage(`Descargando dataset: ${datasetName}`, 'info');
-        const result = await apiCall('/download-dataset', {
-            method: 'POST',
-            body: JSON.stringify({ datasetName })
-        });
-        
-        displaySuccess('downloadDatasetResult', `Dataset descargado:\n${result.filename}\nUbicación: ${result.filepath}`);
-        logMessage(`Dataset descargado: ${result.filename}`, 'success');
+        logMessage(`Iniciando descarga del dataset: ${datasetName}`, 'info');
+        // Llamada POST al servidor para que descargue y guarde el dataset en la carpeta 'downloads'
+        const result = await apiCall('/download-dataset', { datasetName });
+
+        if (result && result.filePath) {
+            displaySuccess('downloadDatasetResult', `Dataset descargado en el servidor: ${result.filePath}`);
+            logMessage(`Dataset ${datasetName} descargado en ${result.filePath}`, 'success');
+        } else {
+            displaySuccess('downloadDatasetResult', `Operación completada para ${datasetName}`);
+            logMessage(`Operación de descarga completada para ${datasetName}`, 'success');
+        }
     } catch (error) {
         displayError('downloadDatasetResult', error.message);
     }
@@ -225,18 +277,16 @@ async function downloadDataset() {
 
 async function executeDataset() {
     const datasetName = elements.executeDatasetName.value.trim();
-    const jobName = elements.executeJobName.value.trim() || undefined;
-    
     if (!datasetName) {
         displayError('executeDatasetResult', 'Por favor ingresa el nombre del dataset');
         return;
     }
 
     try {
-        logMessage(`Ejecutando dataset: ${datasetName}${jobName ? ` con job: ${jobName}` : ''}`, 'info');
+        logMessage(`Ejecutando dataset: ${datasetName}`, 'info');
         const result = await apiCall('/execute-dataset', {
             method: 'POST',
-            body: JSON.stringify({ datasetName, jobName })
+            body: JSON.stringify({ datasetName })
         });
         
         const message = `JCL ejecutado exitosamente.\n\nOutput:\n${result.output || 'Sin output disponible'}`;
@@ -251,18 +301,16 @@ async function executeDataset() {
 
 async function submitCustomJcl() {
     const jclContent = elements.customJcl.value.trim();
-    const jobName = elements.customJobName.value.trim() || undefined;
-    
     if (!jclContent) {
         displayError('submitJclResult', 'Por favor ingresa el código JCL');
         return;
     }
 
     try {
-        logMessage(`Enviando JCL personalizado${jobName ? ` con job: ${jobName}` : ''}`, 'info');
+        logMessage(`Enviando JCL personalizado`, 'info');
         const result = await apiCall('/submit-jcl', {
             method: 'POST',
-            body: JSON.stringify({ jclContent, jobName })
+            body: JSON.stringify({ jclContent })
         });
         
         const message = `JCL enviado exitosamente.\n\nOutput:\n${result.output || 'Sin output disponible'}`;
@@ -321,9 +369,52 @@ function initializeEventListeners() {
     
     // Copiar Dataset
     elements.copyDatasetBtn.addEventListener('click', () => {
-        const content = elements.readDatasetResult.textContent;
-        copyToClipboard(content, elements.copyDatasetBtn);
+            const content = getReadResultContent();
+            copyToClipboard(content, elements.copyDatasetBtn);
     });
+
+    // Descargar contenido leído como .txt
+    elements.downloadReadBtn.addEventListener('click', () => {
+        try {
+            const content = getReadResultContent();
+            const datasetName = elements.readDatasetName.value.trim() || 'dataset';
+            // Preserve letters, numbers, dot, parentheses, underscore, dash
+            const safeName = datasetName.replace(/[^a-z0-9.()_\-]/gi, '_');
+            const filename = `${safeName}.txt`;
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+
+            // Only log success; do NOT change the content area
+            logMessage(`Descarga iniciada (lectura): ${filename}`, 'success');
+        } catch (err) {
+            displayError('readDatasetResult', 'Error preparando descarga');
+            logMessage('Error al preparar descarga: ' + err.message, 'error');
+        }
+    });
+
+// Helper: return the displayed read result content normalized
+function getReadResultContent() {
+    const area = document.getElementById('readDatasetResult');
+    if (!area) return '';
+    const inner = area.querySelector('.result-content');
+    let text = inner ? inner.textContent : area.textContent || '';
+    // Normalize: remove leading/trailing blank lines, but preserve internal indentation
+    // Split into lines, remove leading/trailing empty lines
+    const lines = text.split(/\r?\n/);
+    // Trim leading empty lines
+    while (lines.length && lines[0].trim() === '') lines.shift();
+    // Trim trailing empty lines
+    while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    return lines.join('\n');
+}
 
     // Descargar Dataset
     elements.downloadDatasetBtn.addEventListener('click', downloadDataset);
@@ -336,26 +427,34 @@ function initializeEventListeners() {
     elements.executeDatasetName.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') executeDataset();
     });
-    elements.executeJobName.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') executeDataset();
-    });
     
-    // Copiar Job ID de ejecución
+    // Copiar Job ID de ejecución (solo número)
     elements.copyExecuteJobBtn.addEventListener('click', () => {
-        const jobId = elements.executeJobId.textContent;
-        copyToClipboard(`JOB${jobId}`, elements.copyExecuteJobBtn);
+        const jobIdText = elements.executeJobId.textContent || '';
+        const digits = jobIdText.replace(/\D/g, '');
+        copyToClipboard(digits, elements.copyExecuteJobBtn);
     });
 
     // JCL Personalizado
     elements.submitJclBtn.addEventListener('click', submitCustomJcl);
-    elements.customJobName.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') submitCustomJcl();
-    });
-    
-    // Copiar Job ID personalizado
+
+    // Copiar Job ID personalizado (solo número)
     elements.copyCustomJobBtn.addEventListener('click', () => {
-        const jobId = elements.customJobId.textContent;
-        copyToClipboard(`JOB${jobId}`, elements.copyCustomJobBtn);
+        const jobIdText = elements.customJobId.textContent || '';
+        const digits = jobIdText.replace(/\D/g, '');
+        copyToClipboard(digits, elements.copyCustomJobBtn);
+    });
+
+    // Auto-resize textarea(s)
+    const autoTextareas = document.querySelectorAll('textarea.auto-resize');
+    autoTextareas.forEach(t => {
+        const resize = () => {
+            t.style.height = 'auto';
+            t.style.height = Math.min(t.scrollHeight, 800) + 'px';
+        };
+        t.addEventListener('input', resize);
+        // initial
+        setTimeout(resize, 0);
     });
 
     // Log

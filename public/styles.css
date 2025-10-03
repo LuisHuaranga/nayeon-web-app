@@ -32,8 +32,8 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(135deg, var(--charcoal-dark) 0%, var(--charcoal-medium) 100%);
     color: var(--text-primary);
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
+    overflow: auto;
 }
 
 /* Header */
@@ -208,6 +208,20 @@ body {
     margin: 0;
 }
 
+/* Result area buttons: placed inline in the result header, right-aligned */
+.result-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    align-items: center;
+}
+
+.result-actions .btn {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    height: 36px;
+}
+
 /* Job Info */
 .job-info {
     display: flex;
@@ -312,6 +326,13 @@ textarea::placeholder {
     line-height: 1.5;
     min-height: 200px;
     max-height: 400px;
+}
+
+/* Read dataset content: preserve original lines (no wrapping) and allow horizontal scroll */
+#readDatasetResult .result-content {
+    white-space: pre; /* preserve line breaks and prevent wrapping */
+    overflow-x: auto; /* horizontal scroll for long lines */
+    word-break: normal;
 }
 
 /* Log Container */
@@ -519,6 +540,50 @@ textarea::placeholder {
     background: var(--green-muted);
 }
 
+/* Modern container */
+.container {
+    max-width: 1100px;
+    margin: 18px auto;
+    padding: 0 16px;
+}
+
+/* Tweak header spacing */
+.header { padding: 12px 20px; }
+.logo-section h1 { font-size: 1.6rem; }
+
+/* Operation panel tweaks */
+.operation-tabs { padding: 8px 12px; }
+.operation-panel { position: relative; display: none; padding: 20px; background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); overflow-y: auto; }
+.operation-form { background: linear-gradient(180deg, var(--charcoal-medium), var(--charcoal-light)); border: 1px solid rgba(255,255,255,0.03); border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+.operation-result { padding: 16px; }
+.result-area { min-height: 160px; max-height: 520px; padding: 18px; font-size: 0.92rem; background: linear-gradient(180deg, var(--charcoal-dark), rgba(255,255,255,0.01)); }
+
+/* Button modern */
+.btn { border: none; padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; display: inline-flex; gap: 10px; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+.btn-primary { background: linear-gradient(90deg,var(--green-primary),var(--green-accent)); color: var(--charcoal-dark); }
+.btn-primary:hover { box-shadow: 0 14px 40px rgba(0,0,0,0.5); }
+
+/* Toasts */
+.toast-container { position: fixed; right: 20px; bottom: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+.toast { min-width: 220px; max-width: 360px; padding: 12px 14px; border-radius: 8px; color: var(--charcoal-dark); background: var(--green-accent); box-shadow: 0 10px 30px rgba(0,0,0,0.4); font-weight: 600; }
+.toast.info { background: var(--blue-accent); color: #062b33; }
+.toast.success { background: var(--green-accent); }
+.toast.error { background: var(--red-accent); color: #fff; }
+
+/* Modal */
+.modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10000; }
+.modal.hidden { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.6); }
+.modal-content { position: relative; background: var(--charcoal-medium); padding: 18px; border-radius: 10px; width: 90%; max-width: 520px; box-shadow: 0 12px 36px rgba(0,0,0,0.6); }
+.modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+
+@media (max-width: 720px) {
+    .logo-section h1 { font-size: 1.2rem; }
+    .operation-tab-btn { padding: 10px 12px; font-size: 0.85rem; }
+    .container { padding: 0 12px; }
+}
+
 /* Responsive Design */
 @media (max-width: 1200px) {
     .left-panel {
@@ -572,18 +637,18 @@ textarea::placeholder {
 }
 
 .result-area.error {
-    border-left: 3px solid var(--red-accent);
-}
-
-.result-area.warning {
-    border-left: 3px solid var(--orange-accent);
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
 }
 
 @media (max-width: 768px) {
-    .operation-panel {
-        padding: 20px 15px;
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
-    
+
     .operation-form {
         padding: 20px;
     }

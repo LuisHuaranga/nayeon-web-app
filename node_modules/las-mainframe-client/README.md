@@ -1,693 +1,699 @@
-# 📦 LAS Mainframe Client# LAS Mainframe Client# 📦 las-mainframe-client
+# 🏢 las-mainframe-client
 
+[![npm version](https://badge.fury.io/js/las-mainframe-client.svg)](https://www.npmjs.com/package/las-mainframe-client)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Node.js CI](https://github.com/your-org/las-mainframe-client/workflows/Node.js%20CI/badge.svg)](https://github.com/your-org/las-mainframe-client/actions)
 
+Cliente Node.js moderno para interactuar con mainframes z/OS mediante FTP. Simplifica la integración de sistemas mainframe con aplicaciones web modernas, APIs REST y microservicios.
 
-Cliente simple y fácil de usar para interactuar con mainframes z/OS usando curl. Permite descargar datasets, ejecutar JCL y gestionar archivos del mainframe desde Node.js.
+## ✨ Características principales
 
+- 🔌 **Conexión simple y confiable** al mainframe z/OS vía FTP
+- 📁 **Gestión completa de datasets** (PDS, miembros, datasets secuenciales)
+- 🚀 **Ejecución de jobs JCL** con seguimiento de resultados
+- 🌐 **APIs REST integradas** para aplicaciones web
+- 🛡️ **Manejo robusto de errores** y reconexión automática
+- 📊 **Monitoreo y logging** detallado para operaciones
+- 🔧 **Compatible con CI/CD** y automatización de procesos
 
-
-## 🚀 InstalaciónCliente simple para interactuar con mainframes z/OS usando curl. Permite descargar datasets, ejecutar JCL y gestionar archivos del mainframe desde Node.js.Cliente Node.js para gestionar datasets JCL de mainframe z/OS mediante curl. Este paquete te permite integrar funcionalidades de mainframe en cualquier proyecto Node.js.
-
-
+## 🚀 Instalación rápida
 
 ```bash
-
+# Instalar como dependencia
 npm install las-mainframe-client
 
-```## 🚀 Instalación## ⚡ Instalación
-
-
-
-## ⚙️ Configuración
-
-
-
-Crea un archivo `.env` en la raíz de tu proyecto:```bash```bash
-
-
-
-```envnpm install las-mainframe-clientnpm install las-mainframe-client
-
-MAINFRAME_HOST=tu-mainframe.com
-
-MAINFRAME_USER=tu-usuario``````
-
-MAINFRAME_PASSWORD=tu-password
-
+# O instalar globalmente para CLI
+npm install -g las-mainframe-client
 ```
 
+## ⚙️ Configuración inicial
 
+### 1. Variables de entorno
 
-## 📖 Uso Básico## ⚙️ Configuración## 🚀 Uso Rápido
+Crea un archivo `.env` en tu proyecto:
 
+```env
+MAINFRAME_HOST=tu-mainframe.example.com
+MAINFRAME_USER=tu-usuario
+MAINFRAME_PASSWORD=tu-password
+```
 
+### 2. Verificar conectividad
 
-### Importar y conectar
+```bash
+# Test de conexión básico
+node -e "
+import('las-mainframe-client').then(async ({ MainframeClient }) => {
+  const client = new MainframeClient();
+  await client.connect();
+  console.log('✅ Conexión exitosa');
+  await client.disconnect();
+});
+"
+```
 
+## 📖 Uso básico
 
+### Operaciones esenciales
 
-```javascriptCrea un archivo `.env` en la raíz de tu proyecto:### Como CLI (línea de comandos)
-
+```javascript
 import { MainframeClient } from 'las-mainframe-client';
 
-
-
-// Crear cliente (usa variables de entorno automáticamente)
-
-const client = new MainframeClient();```env```bash
-
-
-
-// O pasar credenciales directamenteMAINFRAME_HOST=tu-mainframe.com# Instalar globalmente para usar desde cualquier lugar
-
+// Inicializar cliente
 const client = new MainframeClient({
-
-  host: 'mi-mainframe.com',MAINFRAME_USER=tu-usuarionpm install -g las-mainframe-client
-
-  user: 'usuario',
-
-  password: 'password'MAINFRAME_PASSWORD=tu-password
-
+  timeout: 30,    // 30 segundos de timeout
+  debug: true     // Logs detallados
 });
-
-```# Usar el CLI
 
 // Conectar al mainframe
+await client.connect();
 
-await client.connect();las test-connection
-
-```
-
-## 📖 Uso Básicolas download "E.LIB.PROC(CDCP075)"
-
-### Descargar un dataset
-
-las submit job.jcl
-
-```javascript
-
-// Descargar dataset a ./downloads/### Importar y conectarlas execute "X13924.AFIJAS(CREARFIL)" jcl
-
-const filePath = await client.downloadDataset('E.LIB.PROC(CDCP075)');
-
-console.log(`Dataset descargado en: ${filePath}`);```
-
-
-
-// Descargar a ubicación específica```javascript
-
-const filePath = await client.downloadDataset('MI.DATASET', './mi-carpeta/');
-
-```import { MainframeClient } from 'las-mainframe-client';### Como librería en tu proyecto
-
-
-
-### Leer contenido de un dataset
-
-
-
-```javascriptconst client = new MainframeClient();```javascript
-
-// Leer el contenido como texto
-
-const content = await client.readDataset('X13924.AFIJAS(CREARFIL)');await client.connect();import { MainframeClient } from 'las-mainframe-client';
-
-console.log(content);
-
-``````
-
-
-
-### Ejecutar JCLconst client = new MainframeClient({
-
-
-
-```javascript### Descargar un dataset  host: process.env.MAINFRAME_HOST,
-
-// Ejecutar un dataset como JCL
-
-const result = await client.executeDataset('X13924.AFIJAS(CREARFIL)');  user: process.env.MAINFRAME_USER,
-
-console.log(`Job enviado: ${result.jobName}`);
-
-```javascript  password: process.env.MAINFRAME_PASSWORD
-
-// O enviar JCL directamente
-
-const jclContent = `//MYJOB JOB// Descargar dataset a la carpeta 'downloads'});
-
-//STEP1 EXEC PGM=IEFBR14`;
-
+// Descargar un dataset
 const archivo = await client.downloadDataset('E.LIB.PROC(CDCP075)');
+console.log(`Descargado: ${archivo}`);
 
-const result = await client.submitJob(jclContent, 'MYJOB');
+// Leer contenido de dataset
+const contenido = await client.readDataset('X13924.AFIJAS(CREARFIL)');
+console.log(`Contenido: ${contenido.length} caracteres`);
 
-```console.log(`Descargado: ${archivo}`);await client.connect();
+// Ejecutar JCL
+const resultado = await client.executeDataset('X13924.AFIJAS(CREARFIL)', 'MI_JOB');
+console.log(`Job ID: ${resultado.jobId}`);
 
-
-
-### Cerrar conexión```const filePath = await client.downloadDataset('E.LIB.PROC(CDCP075)');
-
-
-
-```javascriptawait client.disconnect();
-
+// Desconectar
 await client.disconnect();
-
-```### Leer contenido de un dataset```
-
-
-
-## 🔧 Funciones Disponibles
-
-
-
-| Función | Descripción | Ejemplo |```javascript## 🔧 Configuración
-
-|---------|-------------|---------|
-
-| `connect()` | Conectar al mainframe | `await client.connect()` |// Leer contenido directamente
-
-| `downloadDataset(name, path?)` | Descargar dataset | `await client.downloadDataset('MI.DATASET')` |
-
-| `readDataset(name)` | Leer contenido como texto | `await client.readDataset('MI.DATASET')` |const contenido = await client.readDataset('MI.DATASET(MIEMBRO)');### Variables de Entorno
-
-| `submitJob(jcl, jobName?)` | Enviar JCL | `await client.submitJob(jclContent, 'MYJOB')` |
-
-| `executeDataset(name, jobName?)` | Ejecutar dataset como JCL | `await client.executeDataset('MI.JCL')` |console.log(contenido);
-
-| `disconnect()` | Cerrar conexión | `await client.disconnect()` |
-
-```Crea un archivo `.env` en tu proyecto:
-
-## 💡 Casos de Uso
-
-
-
-### 1. Automatizar backups de datasets
-
-### Ejecutar JCL```env
-
-```javascript
-
-import { MainframeClient } from 'las-mainframe-client';MAINFRAME_HOST=130.30.30.6
-
-
-
-const client = new MainframeClient();```javascriptMAINFRAME_USER=TU_USUARIO
-
-await client.connect();
-
-// Ejecutar un dataset como job JCLMAINFRAME_PASSWORD=TU_PASSWORD
-
-// Lista de datasets importantes
-
-const datasets = [const resultado = await client.executeDataset('X13924.AFIJAS(CREARFIL)');```
-
-  'PROD.DATA.MASTER',
-
-  'PROD.CONFIG.PARAMS',console.log(`Job enviado: ${resultado.jobName}`);
-
-  'PROD.JCL.LIBRARY'
-
-];```### Usando configuración directa
-
-
-
-// Descargar todos
-
-for (const dataset of datasets) {
-
-  await client.downloadDataset(dataset, './backups/');## 📋 Casos de Uso```javascript
-
-  console.log(`✅ Backup creado para ${dataset}`);
-
-}import { createQuickClient } from 'las-mainframe-client';
-
-
-
-await client.disconnect();### 1. Automatización de descargas
-
 ```
 
-const client = createQuickClient('130.30.30.6', 'usuario', 'password');
-
-### 2. Ejecutar jobs programados
-
-```javascript```
+### Operaciones avanzadas
 
 ```javascript
-
-import { MainframeClient } from 'las-mainframe-client';import { MainframeClient } from 'las-mainframe-client';
-
-
-
-const client = new MainframeClient();## 📚 API Reference
-
-await client.connect();
-
-async function descargarDatasets() {
-
-// Ejecutar job diario
-
-const result = await client.executeDataset('DAILY.BATCH.JOB');  const client = new MainframeClient();### MainframeClient
-
-console.log(`Job diario ejecutado: ${result.jobName}`);
-
-  await client.connect();
-
-await client.disconnect();
-
-```  ```javascript
-
-
-
-### 3. Monitorear y procesar datasets  const datasets = [import { MainframeClient } from 'las-mainframe-client';
-
-
-
-```javascript    'E.LIB.PROC(CDCP075)',
-
-import { MainframeClient } from 'las-mainframe-client';
-
-    'USER.DATA(REPORT1)',// Constructor
-
-const client = new MainframeClient();
-
-await client.connect();    'USER.DATA(REPORT2)'const client = new MainframeClient(options);
-
-
-
-// Leer configuración del mainframe  ];
-
-const config = await client.readDataset('SYSTEM.CONFIG');
-
-  // Métodos principales
-
-// Procesar y aplicar cambios
-
-if (config.includes('MAINTENANCE_MODE=ON')) {  for (const dataset of datasets) {await client.connect();                              // Conectar al mainframe
-
-  console.log('Sistema en mantenimiento');
-
-  // Ejecutar job de mantenimiento    await client.downloadDataset(dataset);await client.disconnect();                           // Desconectar
-
-  await client.executeDataset('MAINT.CLEANUP.JOB');
-
-}    console.log(`✅ Descargado: ${dataset}`);await client.testConnection();                       // Test de conexión
-
-
-
-await client.disconnect();  }await client.downloadDataset(dataset, localPath);    // Descargar dataset
-
-```
-
-  await client.submitJob(jobPath);                     // Enviar job JCL
-
-## ⚙️ Opciones de Configuración
-
-  await client.disconnect();await client.executeDataset(dataset, action);        // Gestionar dataset JCL
-
-```javascript
-
-const client = new MainframeClient({}```
-
-  host: 'mainframe.empresa.com',
-
-  user: 'usuario',```
-
-  password: 'password',
-
-  timeout: 60,        // Timeout en segundos (default: 30)### Opciones del Constructor
-
-  debug: true         // Mostrar logs detallados (default: false)
-
-});### 2. Procesamiento automatizado de JCL
-
-```
-
-```javascript
-
-## 🔍 Debugging
-
-```javascriptconst client = new MainframeClient({
-
-Para ver logs detallados, activa el modo debug:
-
-async function ejecutarJobs() {  // Opción 1: Usar credenciales directas
-
-```javascript
-
-const client = new MainframeClient({ debug: true });  const client = new MainframeClient();  host: '130.30.30.6',
-
-```
-
-  await client.connect();  user: 'USUARIO',
-
-## 📋 Requisitos
-
-    password: 'PASSWORD',
-
-- Node.js 16.0.0 o superior
-
-- curl instalado en el sistema  // Ejecutar múltiples jobs  
-
-- Acceso FTP al mainframe z/OS
-
-  const jobs = ['JOB1.JCL', 'JOB2.JCL', 'JOB3.JCL'];  // Opción 2: Usar config y logger personalizados
-
-## 🛠️ Ejemplos Completos
-
-    config: new ConfigManager(),
-
-Ver la carpeta `examples/` para ejemplos completos:
-
-  for (const job of jobs) {  logger: new Logger(),
-
-- `test-connection.js` - Probar conexión al mainframe
-
-- `example.js` - Ejemplo completo de uso    try {  
-
-
-
-## 📄 Licencia      const resultado = await client.executeDataset(job);  // Opciones adicionales
-
-
-
-MIT - Ver archivo LICENSE para más detalles.      console.log(`✅ Job ${job} ejecutado: ${resultado.jobName}`);  timeout: 30000
-
-
-
-## 🤝 Contribuir    } catch (error) {});
-
-
-
-1. Fork el proyecto      console.error(`❌ Error en ${job}: ${error.message}`);```
-
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)    }
-
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-
-5. Abre un Pull Request  }### Funciones de Conveniencia
-
-
-
----  
-
-
-
-**Nota**: Este cliente usa curl internamente para comunicarse con el mainframe via FTP. Asegúrate de que curl esté instalado y disponible en tu PATH.  await client.disconnect();```javascript
-
-}import { createQuickClient, createClient } from 'las-mainframe-client';
-
-```
-
-// Cliente rápido con credenciales directas
-
-### 3. Validación y análisis de contenidoconst quickClient = createQuickClient(host, user, password);
-
-
-
-```javascript// Cliente con configuración avanzada
-
-async function analizarDatasets() {const advancedClient = await createClient({
-
-  const client = new MainframeClient();  configPath: './config/.env',
-
-  await client.connect();  logPath: './logs/mainframe.log'
-
-  });
-
-  // Leer y analizar contenido```
-
-  const contenido = await client.readDataset('USER.CONFIG(SETTINGS)');
-
-  ## 🎯 Comandos CLI
-
-  if (contenido.includes('ERROR')) {
-
-    console.log('❌ Se encontraron errores en la configuración');| Comando | Descripción | Ejemplo |
-
-  } else {|---------|-------------|---------|
-
-    console.log('✅ Configuración válida');| `las test-connection` | Probar conexión | `las test-connection` |
-
-  }| `las download <dataset>` | Descargar dataset | `las download "E.LIB.PROC(CDCP075)"` |
-
-  | `las submit <archivo.jcl>` | Enviar job JCL | `las submit job.jcl` |
-
-  await client.disconnect();| `las execute <dataset> [view\|jcl]` | Gestionar dataset | `las execute "DATASET" jcl` |
-
+// Verificar existencia antes de procesar
+const existe = await client.datasetExists('MI.DATASET(MIEMBRO)');
+if (existe) {
+  const contenido = await client.readDataset('MI.DATASET(MIEMBRO)');
+  // Procesar contenido...
 }
 
-```## 📋 Ejemplos de Uso
+// Listar miembros de un PDS
+const miembros = await client.listMembers('E.LIB.PROC');
+console.log(`PDS contiene ${miembros.length} miembros`);
 
+// Ejecutar JCL personalizado
+const jcl = `//MYJOB JOB CLASS=A,MSGCLASS=X
+//STEP1 EXEC PGM=IEFBR14`;
 
+const resultado = await client.submitJob(jcl, 'CUSTOM_JOB');
+```
 
-## 🛠️ API Completa### Ejemplo 1: Uso Básico
+## 🌐 Integración con APIs REST
 
+### Servidor Express básico
 
-
-### Constructor```javascript
-
+```javascript
+import express from 'express';
 import { MainframeClient } from 'las-mainframe-client';
 
-```javascript
+const app = express();
+const client = new MainframeClient();
 
-const client = new MainframeClient({async function ejemploBasico() {
-
-  host: 'mainframe.com',     // opcional si está en .env  const client = new MainframeClient({
-
-  user: 'usuario',           // opcional si está en .env    host: process.env.MAINFRAME_HOST,
-
-  password: 'contraseña',    // opcional si está en .env    user: process.env.MAINFRAME_USER,
-
-  timeout: 30,               // timeout en segundos (default: 30)    password: process.env.MAINFRAME_PASSWORD
-
-  debug: false               // mostrar logs detallados (default: false)  });
-
+// Middleware de conexión
+app.use(async (req, res, next) => {
+  if (!client.connected) {
+    await client.connect();
+  }
+  req.mainframe = client;
+  next();
 });
 
-```  try {
-
-    await client.connect();
-
-### Métodos    
-
-    // Descargar dataset
-
-| Método | Descripción | Ejemplo |    const filePath = await client.downloadDataset('E.LIB.PROC(CDCP075)');
-
-|--------|-------------|---------|    console.log(`Dataset descargado: ${filePath}`);
-
-| `connect()` | Conecta al mainframe | `await client.connect()` |    
-
-| `downloadDataset(nombre, ruta?)` | Descarga un dataset | `await client.downloadDataset('MY.DATA')` |    // Ejecutar dataset como JCL
-
-| `readDataset(nombre)` | Lee contenido de un dataset | `const texto = await client.readDataset('MY.DATA')` |    const result = await client.executeDataset('X13924.AFIJAS(CREARFIL)', 'jcl');
-
-| `submitJob(jcl, nombre?)` | Envía JCL como job | `await client.submitJob(jclContent, 'MYJOB')` |    console.log(`Job enviado: ${result.jobId}`);
-
-| `executeDataset(nombre, jobName?)` | Ejecuta dataset como JCL | `await client.executeDataset('MY.JCL')` |    
-
-| `disconnect()` | Desconecta del mainframe | `await client.disconnect()` |    await client.disconnect();
-
+// Endpoint para listar PDS
+app.get('/api/pds/:name/members', async (req, res) => {
+  try {
+    const members = await req.mainframe.listMembers(req.params.name);
+    res.json({ pds: req.params.name, members });
   } catch (error) {
-
-## 🔧 Configuración Avanzada    console.error('Error:', error.message);
-
+    res.status(400).json({ error: error.message });
   }
+});
 
-### Con credenciales directas}
+// Endpoint para ejecutar JCL
+app.post('/api/jobs', async (req, res) => {
+  try {
+    const { jcl, jobName } = req.body;
+    const result = await req.mainframe.submitJob(jcl, jobName);
+    res.json({ jobId: result.jobId, status: 'submitted' });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
 
+app.listen(3000, () => {
+  console.log('🌐 API mainframe disponible en http://localhost:3000');
+});
 ```
 
+### Microservicio completo
+
+El paquete incluye un ejemplo completo de API REST con autenticación, documentación interactiva y manejo de errores:
+
+```bash
+# Ejecutar el ejemplo de API
+node examples/api-integration.js
+
+# Probar endpoints
+curl -H "X-API-Key: demo-api-key-123" \
+     http://localhost:3000/api/health
+```
+
+## 🔄 Automatización y monitoreo
+
+### Pipeline de jobs automatizado
+
 ```javascript
+import { MainframeClient } from 'las-mainframe-client';
 
-const client = new MainframeClient({### Ejemplo 2: Múltiples Operaciones
+const client = new MainframeClient();
+await client.connect();
 
-  host: 'mainframe.ejemplo.com',
+// Definir pipeline de jobs
+const jobs = [
+  { name: 'VALIDATE', dataset: 'USER.JOBS(VALIDATE)' },
+  { name: 'PROCESS', dataset: 'USER.JOBS(PROCESS)' },
+  { name: 'REPORT', dataset: 'USER.JOBS(REPORT)' }
+];
 
-  user: 'mi-usuario',```javascript
+// Ejecutar pipeline con manejo de errores
+for (const job of jobs) {
+  try {
+    console.log(`🚀 Ejecutando ${job.name}...`);
+    const result = await client.executeDataset(job.dataset, job.name);
+    console.log(`✅ ${job.name} completado: ${result.jobId}`);
+  } catch (error) {
+    console.error(`❌ ${job.name} falló: ${error.message}`);
+    // Decidir si continuar o detener pipeline
+    break;
+  }
+}
+```
 
-  password: 'mi-password',import { createQuickClient } from 'las-mainframe-client';
+### Monitoreo con reintentos
 
-  debug: true
-
-});async function procesarDatasets() {
-
-```  const client = createQuickClient('130.30.30.6', 'USUARIO', 'PASSWORD');
-
-  
-
-### Con función de conveniencia  await client.connect();
-
-  
-
-```javascript  // Procesar múltiples datasets
-
-import { createClient } from 'las-mainframe-client';  const datasets = ['DATASET1', 'DATASET2', 'DATASET3'];
-
-  
-
-const client = createClient('host', 'user', 'password', { debug: true });  for (const dataset of datasets) {
-
-```    try {
-
-      // Ver contenido
-
-## 📁 Estructura de archivos      const content = await client.executeDataset(dataset, 'view');
-
-      console.log(`Contenido de ${dataset}:`, content.output);
-
-- **downloads/**: Datasets descargados      
-
-- **temp/**: Archivos temporales para jobs      // Ejecutar como JCL si es necesario
-
-- **.env**: Variables de entorno      if (content.output.includes('JOB')) {
-
-        const result = await client.executeDataset(dataset, 'jcl');
-
-## ⚠️ Requisitos        console.log(`Job ${dataset} enviado: ${result.jobId}`);
-
+```javascript
+async function ejecutarConReintentos(client, dataset, maxIntentos = 3) {
+  for (let intento = 1; intento <= maxIntentos; intento++) {
+    try {
+      console.log(`🔄 Intento ${intento}/${maxIntentos}...`);
+      const result = await client.executeDataset(dataset);
+      console.log(`✅ Éxito en intento ${intento}`);
+      return result;
+    } catch (error) {
+      console.log(`⚠️ Intento ${intento} falló: ${error.message}`);
+      if (intento === maxIntentos) {
+        throw error;
       }
-
-- Node.js 16+    } catch (error) {
-
-- curl instalado en el sistema      console.error(`Error procesando ${dataset}:`, error.message);
-
-- Acceso FTP al mainframe z/OS    }
-
+      // Esperar antes del siguiente intento
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    }
   }
-
-## 🚨 Problemas Comunes  
-
-  await client.disconnect();
-
-### Error de conexión}
-
-``````
-
-❌ No se pudo conectar al mainframe
-
-```### Ejemplo 3: Con Configuración Personalizada
-
-**Solución**: Verifica las credenciales y que el mainframe sea accesible.
-
-```javascript
-
-### Dataset no encontradoimport { MainframeClient, ConfigManager, Logger } from 'las-mainframe-client';
-
+}
 ```
 
-❌ El dataset está vacío o no existeasync function ejemploAvanzado() {
+## 📱 Integración con aplicaciones móviles
 
-```  // Logger personalizado
+### Backend para app móvil
 
-**Solución**: Verifica que el nombre del dataset sea correcto y que tengas permisos.  const logger = new Logger('./logs/mi-app.log');
+```javascript
+// API simplificada para aplicaciones móviles
+app.get('/mobile/datasets', async (req, res) => {
+  try {
+    const datasets = ['E.LIB.PROC', 'USER.DATA.PROD'];
+    const inventory = [];
+    
+    for (const pds of datasets) {
+      const members = await client.listMembers(pds);
+      inventory.push({ pds, count: members.length, members: members.slice(0, 10) });
+    }
+    
+    res.json({ inventory, timestamp: new Date().toISOString() });
+  } catch (error) {
+    res.status(500).json({ error: 'Error accessing mainframe' });
+  }
+});
 
+// Endpoint para ejecutar jobs predefinidos
+app.post('/mobile/jobs/:jobType', async (req, res) => {
+  const jobTemplates = {
+    'backup': 'USER.JOBS(BACKUP)',
+    'report': 'USER.JOBS(REPORT)',
+    'validate': 'USER.JOBS(VALIDATE)'
+  };
   
-
-### Timeout  // Configuración personalizada
-
-```  const config = new ConfigManager('./config/.env');
-
-❌ Error conectando: timeout  
-
-```  const client = new MainframeClient({ config, logger });
-
-**Solución**: Aumenta el timeout o verifica la conectividad de red.  
-
-  // Test de conexión
-
-## 📚 Ejemplos  const connected = await client.testConnection();
-
-  if (!connected) {
-
-Ejecuta los ejemplos incluidos:    throw new Error('No se pudo conectar');
-
+  const dataset = jobTemplates[req.params.jobType];
+  if (!dataset) {
+    return res.status(400).json({ error: 'Job type not supported' });
   }
-
-```bash  
-
-# Probar conexión  await client.connect();
-
-npm run test  // ... operaciones
-
-  await client.disconnect();
-
-# Ejemplo completo}
-
-npm start```
-
+  
+  try {
+    const result = await client.executeDataset(dataset);
+    res.json({ 
+      jobId: result.jobId,
+      status: 'submitted',
+      estimatedDuration: '5-10 minutes'
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 ```
 
-## 🔍 Troubleshooting
+## 🔧 Configuración avanzada
 
-## 📄 Licencia
+### Opciones del cliente
 
-### Error: "Credenciales no configuradas"
-
-MIT```bash
-# Asegúrate de tener las variables de entorno configuradas
-echo $MAINFRAME_HOST
-echo $MAINFRAME_USER
-# No imprimas la password por seguridad
-```
-
-### Error: "curl.exe no encontrado"
-```bash
-# En Windows, asegúrate de que curl.exe esté en el PATH
-where curl.exe
-
-# O instala curl si no lo tienes
-```
-
-### Error de conexión al mainframe
 ```javascript
-// Usar test de conexión para diagnosticar
-const client = new MainframeClient({ host, user, password });
-const connected = await client.testConnection();
-console.log('Conexión:', connected ? 'OK' : 'FALLO');
+const client = new MainframeClient({
+  host: 'mainframe.company.com',
+  user: 'USERID',
+  password: 'password',
+  timeout: 60,        // Timeout en segundos
+  debug: true,        // Logs detallados
+  retries: 3,         // Reintentos automáticos
+  retryDelay: 5000    // Delay entre reintentos (ms)
+});
 ```
 
-## ⚙️ Requisitos
+### Configuración de logging
 
-- Node.js >= 16.0.0
-- curl.exe disponible en el sistema (Windows incluye curl por defecto)
-- Credenciales válidas del mainframe z/OS
+```javascript
+// Habilitar logs detallados
+const client = new MainframeClient({ debug: true });
 
-## 🤝 Compatibilidad
+// O usar logger personalizado
+client.log = (message, data) => {
+  const timestamp = new Date().toISOString();
+  console.log(`[MAINFRAME ${timestamp}] ${message}`);
+  if (data) console.log(JSON.stringify(data, null, 2));
+};
+```
 
-- ✅ Windows (curl.exe nativo)
-- ✅ Linux (curl estándar)
-- ✅ macOS (curl estándar)
-- ✅ Compatible con proyectos existentes Node.js
-- ✅ Compatible con TypeScript (tipos incluidos)
+## 📚 Ejemplos completos
 
-## 📄 Licencia
-
-MIT
-
-## 🛠️ Desarrollo
+El paquete incluye ejemplos listos para usar:
 
 ```bash
-# Clonar el repositorio
-git clone https://github.com/tu-usuario/las-mainframe-client.git
+# Ejemplo básico de todas las funcionalidades
+npm run start
+
+# Test de conectividad
+npm run test:basic
+
+# Gestión avanzada de datasets
+node examples/dataset-management.js
+
+# Sistema de monitoreo de jobs
+node examples/job-monitoring.js
+
+# API REST completa
+node examples/api-integration.js
+```
+
+## 🛠️ Casos de uso empresariales
+
+### 1. Portal web de mainframe
+- Interfaz web para operadores de mainframe
+- Monitoreo en tiempo real de jobs
+- Gestión de datasets desde navegador
+
+### 2. Integración con CI/CD
+- Despliegue automático de cambios al mainframe
+- Validación de datasets en pipelines
+- Ejecución de jobs de testing automatizado
+
+### 3. Microservicios de mainframe
+- APIs REST para sistemas modernos
+- Integración con arquitecturas cloud-native
+- Datos de mainframe en aplicaciones web
+
+### 4. Automatización de procesos
+- Backups programados de datasets
+- Generación automática de reportes
+- Monitoreo proactivo de sistemas
+
+## 🚨 Manejo de errores
+
+### Errores comunes y soluciones
+
+```javascript
+try {
+  await client.connect();
+} catch (error) {
+  if (error.message.includes('ENOTFOUND')) {
+    console.error('❌ Host del mainframe no encontrado');
+    // Verificar configuración de red
+  } else if (error.message.includes('Login incorrect')) {
+    console.error('❌ Credenciales incorrectas');
+    // Verificar usuario y password
+  } else if (error.message.includes('ETIMEDOUT')) {
+    console.error('❌ Timeout de conexión');
+    // Verificar conectividad de red
+  }
+}
+```
+
+### Reconexión automática
+
+```javascript
+async function operacionConReconexion(client, operacion) {
+  try {
+    return await operacion();
+  } catch (error) {
+    if (error.message.includes('connection')) {
+      console.log('🔄 Reconectando...');
+      await client.connect();
+      return await operacion();
+    }
+    throw error;
+  }
+}
+```
+
+## 🧪 Testing y desarrollo
+
+### Tests automatizados
+
+```javascript
+import { MainframeClient } from 'las-mainframe-client';
+import assert from 'assert';
+
+describe('MainframeClient', () => {
+  let client;
+  
+  beforeEach(async () => {
+    client = new MainframeClient();
+    await client.connect();
+  });
+  
+  afterEach(async () => {
+    await client.disconnect();
+  });
+  
+  it('should list PDS members', async () => {
+    const members = await client.listMembers('E.LIB.PROC');
+    assert(Array.isArray(members));
+    assert(members.length > 0);
+  });
+  
+  it('should check dataset existence', async () => {
+    const exists = await client.datasetExists('E.LIB.PROC(CDCP075)');
+    assert.strictEqual(typeof exists, 'boolean');
+  });
+});
+```
+
+### Mocking para desarrollo
+
+```javascript
+// Mock del cliente para desarrollo sin mainframe
+class MockMainframeClient {
+  async connect() { return true; }
+  async disconnect() { return true; }
+  async listMembers(pds) { return ['MEMBER1', 'MEMBER2', 'MEMBER3']; }
+  async datasetExists(dataset) { return true; }
+  async downloadDataset(dataset) { return `/mock/path/${dataset}.txt`; }
+  async submitJob(jcl, jobName) { return { jobId: 'JOB12345', jobName }; }
+}
+
+// Usar mock en desarrollo
+const client = process.env.NODE_ENV === 'development' 
+  ? new MockMainframeClient() 
+  : new MainframeClient();
+```
+
+## 📊 Monitoreo y métricas
+
+### Dashboard básico
+
+```javascript
+class MainframeMetrics {
+  constructor() {
+    this.metrics = {
+      connectionAttempts: 0,
+      successfulConnections: 0,
+      jobsSubmitted: 0,
+      jobsSuccessful: 0,
+      datasetsDownloaded: 0,
+      errors: []
+    };
+  }
+  
+  recordConnection(success) {
+    this.metrics.connectionAttempts++;
+    if (success) this.metrics.successfulConnections++;
+  }
+  
+  recordJob(success) {
+    this.metrics.jobsSubmitted++;
+    if (success) this.metrics.jobsSuccessful++;
+  }
+  
+  getStats() {
+    return {
+      connectionRate: this.metrics.successfulConnections / this.metrics.connectionAttempts,
+      jobSuccessRate: this.metrics.jobsSuccessful / this.metrics.jobsSubmitted,
+      totalOperations: this.metrics.jobsSubmitted + this.metrics.datasetsDownloaded
+    };
+  }
+}
+```
+
+## 🔒 Seguridad
+
+### Mejores prácticas
+
+```javascript
+// 1. Nunca hardcodear credenciales
+const client = new MainframeClient({
+  host: process.env.MAINFRAME_HOST,
+  user: process.env.MAINFRAME_USER,
+  password: process.env.MAINFRAME_PASSWORD
+});
+
+// 2. Validar inputs antes de enviar al mainframe
+function validateDatasetName(name) {
+  if (!/^[A-Z0-9.()]+$/i.test(name)) {
+    throw new Error('Nombre de dataset inválido');
+  }
+  return name.toUpperCase();
+}
+
+// 3. Limitar timeouts
+const client = new MainframeClient({ timeout: 30 }); // Máximo 30 segundos
+
+// 4. Logs sin información sensible
+client.log = (message) => {
+  console.log(message.replace(/password=[^&\s]+/gi, 'password=***'));
+};
+```
+
+## 🚀 Optimización de rendimiento
+
+### Pool de conexiones
+
+```javascript
+class MainframePool {
+  constructor(config, size = 5) {
+    this.pool = [];
+    this.config = config;
+    this.size = size;
+  }
+  
+  async getClient() {
+    if (this.pool.length > 0) {
+      return this.pool.pop();
+    }
+    
+    const client = new MainframeClient(this.config);
+    await client.connect();
+    return client;
+  }
+  
+  releaseClient(client) {
+    if (this.pool.length < this.size) {
+      this.pool.push(client);
+    } else {
+      client.disconnect();
+    }
+  }
+}
+
+// Uso del pool
+const pool = new MainframePool({ timeout: 30 }, 3);
+const client = await pool.getClient();
+// ... realizar operaciones
+pool.releaseClient(client);
+```
+
+### Cache de resultados
+
+```javascript
+const cache = new Map();
+
+async function cachedListMembers(client, pds, ttl = 300000) { // 5 minutos
+  const key = `members:${pds}`;
+  const cached = cache.get(key);
+  
+  if (cached && Date.now() - cached.timestamp < ttl) {
+    return cached.data;
+  }
+  
+  const members = await client.listMembers(pds);
+  cache.set(key, { data: members, timestamp: Date.now() });
+  return members;
+}
+```
+
+## 📖 API Reference
+
+### MainframeClient
+
+#### Constructor
+```javascript
+new MainframeClient(options)
+```
+
+**Opciones:**
+- `host` (string): Host del mainframe
+- `user` (string): Usuario FTP
+- `password` (string): Contraseña FTP
+- `timeout` (number): Timeout en segundos (default: 30)
+- `debug` (boolean): Habilitar logs detallados (default: false)
+
+#### Métodos principales
+
+##### `connect()`
+Establece conexión al mainframe.
+```javascript
+await client.connect();
+```
+
+##### `disconnect()`
+Cierra la conexión al mainframe.
+```javascript
+await client.disconnect();
+```
+
+##### `listMembers(pdsName)`
+Lista miembros de un PDS.
+```javascript
+const members = await client.listMembers('E.LIB.PROC');
+```
+
+##### `datasetExists(datasetName)`
+Verifica si un dataset existe.
+```javascript
+const exists = await client.datasetExists('USER.DATA(MEMBER)');
+```
+
+##### `downloadDataset(datasetName, localPath?)`
+Descarga un dataset al sistema local.
+```javascript
+const path = await client.downloadDataset('USER.DATA', './downloads/');
+```
+
+##### `readDataset(datasetName)`
+Lee el contenido de un dataset.
+```javascript
+const content = await client.readDataset('USER.JCL(MYJOB)');
+```
+
+##### `submitJob(jclContent, jobName?)`
+Ejecuta JCL en el mainframe.
+```javascript
+const result = await client.submitJob(jclContent, 'MYJOB');
+```
+
+##### `executeDataset(datasetName, jobName?)`
+Ejecuta un dataset como JCL.
+```javascript
+const result = await client.executeDataset('USER.JCL(MYJOB)', 'BATCH001');
+```
+
+## 🤝 Contribuir
+
+### Desarrollo local
+
+```bash
+# Clonar repositorio
+git clone https://github.com/your-org/las-mainframe-client.git
+cd las-mainframe-client
 
 # Instalar dependencias
 npm install
 
+# Configurar entorno
+cp .env.example .env
+# Editar .env con tus credenciales
+
+# Ejecutar tests
+npm test
+
 # Ejecutar ejemplos
-node examples/ejemplo-basico.js
+npm run start
 ```
 
-## 🚀 ¿Por qué usar este paquete?
+### Estructura del proyecto
 
-- **Simple**: API clara y fácil de usar
-- **Eficiente**: Usa curl nativo, sin dependencias pesadas
-- **Flexible**: CLI + Librería en un solo paquete
-- **Real**: Probado en entornos de producción con mainframes z/OS
-- **Mantenible**: Código limpio y bien documentado
+```
+las-mainframe-client/
+├── src/
+│   ├── MainframeClient.js    # Clase principal
+│   └── index.js              # Punto de entrada
+├── examples/
+│   ├── example.js            # Ejemplo básico
+│   ├── test-connection.js    # Test de conectividad
+│   ├── dataset-management.js # Gestión avanzada
+│   ├── job-monitoring.js     # Monitoreo de jobs
+│   └── api-integration.js    # API REST completa
+├── tests/                    # Tests (excluidos del repo)
+├── downloads/                # Archivos descargados
+├── temp/                     # Archivos temporales
+└── README.md                 # Esta documentación
+```
+
+## 📝 Changelog
+
+### v2.3.0
+- ✨ Nuevos ejemplos avanzados (gestión, monitoreo, API)
+- 🐛 Mejoras en manejo de errores
+- 📚 Documentación completamente reescrita
+- 🔧 Métodos mejorados para verificación de datasets
+
+### v2.2.0
+- ✨ Método `listMembers()` para PDS
+- 🐛 Corrección en formato de URLs FTP
+- 🔧 Mejor manejo de timeouts
+
+### v2.1.0
+- ✨ Método `datasetExists()` mejorado
+- 🔧 Soporte para miembros de PDS
+- 📊 Logs más informativos
+
+## 📄 Licencia
+
+MIT © LAS Project
+
+## 🆘 Soporte
+
+- 📧 **Email**: soporte@las-project.com
+- 📖 **Documentación**: [GitHub Wiki](https://github.com/your-org/las-mainframe-client/wiki)
+- 🐛 **Issues**: [GitHub Issues](https://github.com/your-org/las-mainframe-client/issues)
+- 💬 **Discusiones**: [GitHub Discussions](https://github.com/your-org/las-mainframe-client/discussions)
+
+## 🌟 Proyectos relacionados
+
+- [las-web-interface](https://github.com/your-org/las-web-interface) - Interfaz web para el cliente
+- [las-monitoring-dashboard](https://github.com/your-org/las-monitoring-dashboard) - Dashboard de monitoreo
+- [las-api-gateway](https://github.com/your-org/las-api-gateway) - Gateway API para mainframe
+
+---
+
+**Hecho con ❤️ para la comunidad de desarrollo mainframe**

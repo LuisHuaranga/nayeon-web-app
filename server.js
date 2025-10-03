@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { MainframeClient } from 'las-mainframe-client';
@@ -218,3 +219,6 @@ process.on('SIGINT', async () => {
   }
   process.exit(0);
 });
+
+
+// (La descarga por POST ya está implementada más arriba y guarda archivos en la carpeta 'downloads')

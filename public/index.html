@@ -12,7 +12,7 @@
     <header class="header">
         <div class="header-content">
             <div class="logo-section">
-                <h1><i class="fas fa-server"></i> LAS Mainframe Client</h1>
+                <h1><i class="fas fa-server"></i> NAYEON Mainframe</h1>
                 <span class="version">v2.3.0</span>
             </div>
             <div class="status-section">
@@ -29,6 +29,7 @@
 
     <!-- Main Container -->
     <div class="main-container">
+        <div class="container">
         <!-- Operation Tabs -->
         <div class="operation-tabs">
             <button class="operation-tab-btn active" data-operation="read">
@@ -65,11 +66,18 @@
                 <div class="operation-result">
                     <div class="result-header">
                         <h3>Contenido del Dataset</h3>
-                        <button id="copyDatasetBtn" class="btn btn-ghost" style="display: none;">
-                            <i class="fas fa-copy"></i> Copiar
-                        </button>
+                        <div class="result-actions">
+                            <button id="copyDatasetBtn" class="btn btn-ghost" style="display: none;">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button id="downloadReadBtn" class="btn btn-ghost" style="display: none;" title="Descargar contenido">
+                                <i class="fas fa-file-download"></i> Descargar
+                            </button>
+                        </div>
                     </div>
-                    <div id="readDatasetResult" class="result-area"></div>
+                    <div id="readDatasetResult" class="result-area">
+                        <div class="result-content" id="readDatasetContent"></div>
+                    </div>
                 </div>
             </div>
 
@@ -100,8 +108,7 @@
                     <div class="input-group">
                         <label>Nombre del Dataset:</label>
                         <input type="text" id="executeDatasetName" placeholder="Ej: X13924.AFIJAS(CREARFIL)" value="X13924.AFIJAS(CREARFIL)">
-                        <label>Job Name (opcional):</label>
-                        <input type="text" id="executeJobName" placeholder="Job Name">
+                        <!-- Job Name eliminado por diseño -->
                         <button id="executeDatasetBtn" class="btn btn-success">
                             <i class="fas fa-rocket"></i> Ejecutar JCL
                         </button>
@@ -113,7 +120,7 @@
                         <div class="job-info" id="executeJobInfo" style="display: none;">
                             <span class="job-label">Job ID:</span>
                             <span id="executeJobId" class="job-number"></span>
-                            <button id="copyExecuteJobBtn" class="btn btn-ghost btn-sm">
+                            <button id="copyExecuteJobBtn" class="btn btn-ghost btn-sm" title="Copiar número de Job">
                                 <i class="fas fa-copy"></i>
                             </button>
                         </div>
@@ -127,10 +134,9 @@
                 <div class="operation-form">
                     <h2><i class="fas fa-code"></i> JCL Personalizado</h2>
                     <div class="input-group">
-                        <label>Job Name (opcional):</label>
-                        <input type="text" id="customJobName" placeholder="Job Name">
-                        <label>Código JCL:</label>
-                        <textarea id="customJcl" placeholder="//JOBNAME JOB ,,CLASS=A,REGION=1M&#10;//STEP1   EXEC PGM=IEFBR14&#10;//" rows="6"></textarea>
+                        <!-- Job Name eliminado por diseño -->
+                        <label for="customJcl">Código JCL:</label>
+                        <textarea id="customJcl" class="auto-resize" placeholder="//JOBNAME JOB ,,CLASS=A,REGION=1M&#10;//STEP1   EXEC PGM=IEFBR14&#10;//"></textarea>
                         <button id="submitJclBtn" class="btn btn-warning">
                             <i class="fas fa-paper-plane"></i> Enviar JCL
                         </button>
@@ -142,7 +148,7 @@
                         <div class="job-info" id="customJobInfo" style="display: none;">
                             <span class="job-label">Job ID:</span>
                             <span id="customJobId" class="job-number"></span>
-                            <button id="copyCustomJobBtn" class="btn btn-ghost btn-sm">
+                            <button id="copyCustomJobBtn" class="btn btn-ghost btn-sm" title="Copiar número de Job">
                                 <i class="fas fa-copy"></i>
                             </button>
                         </div>
@@ -172,12 +178,29 @@
             </div>
         </div>
     </div>
+        
 
     <!-- Loading Overlay -->
-    <div id="loadingOverlay" class="loading-overlay hidden">
-        <div class="loading-content">
-            <div class="spinner"></div>
+    <div id="loadingOverlay" class="loading-overlay hidden" aria-hidden="true">
+        <div class="loading-content" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
             <p>Procesando...</p>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Simple confirm modal -->
+    <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-backdrop" data-dismiss="modal"></div>
+        <div class="modal-content">
+            <h3 id="confirmTitle">Confirmar acción</h3>
+            <p id="confirmMessage">¿Estás seguro?</p>
+            <div class="modal-actions">
+                <button id="confirmCancel" class="btn">Cancelar</button>
+                <button id="confirmOk" class="btn btn-primary">Confirmar</button>
+            </div>
         </div>
     </div>
 
